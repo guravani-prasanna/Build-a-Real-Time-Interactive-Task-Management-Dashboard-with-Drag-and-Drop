@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A comprehensive real-time Kanban task management dashboard with drag-and-drop, filtering, table view, and local storage persistence." />
+  <meta name="theme-color" content="#0f0f1a" />
+  <title>KanFlow | Real-Time Interactive Task Management</title>
+  
+  <link rel="icon" href="/favicon.ico" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/filters.css" />
+  <link rel="stylesheet" href="/src/styles/kanban.css" />
+  <link rel="stylesheet" href="/src/styles/table.css" />
+  <link rel="stylesheet" href="/src/styles/modal.css" />
+  <link rel="stylesheet" href="/src/styles/toast.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- App Shell -->
+    <header class="app-header" role="banner">
+      <div class="header-left">
+        <div class="logo" aria-label="KanFlow Logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+            <rect x="6" y="8" width="6" height="16" rx="2" fill="white" opacity="0.9"/>
+            <rect x="13" y="5" width="6" height="19" rx="2" fill="white" opacity="0.7"/>
+            <rect x="20" y="11" width="6" height="13" rx="2" fill="white" opacity="0.5"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0%" stop-color="#7c3aed"/>
+                <stop offset="100%" stop-color="#2563eb"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="logo-text">KanFlow</span>
+        </div>
+        <div class="header-subtitle">Task Management Dashboard</div>
+      </div>
+      <div class="header-right">
+        <div class="task-stats" id="task-stats" aria-live="polite" aria-label="Task statistics">
+          <span class="stat-item" id="stat-total" title="Total tasks">
+            <span class="stat-icon">📋</span>
+            <span class="stat-value">0</span>
+            <span class="stat-label">Total</span>
+          </span>
+          <span class="stat-item" id="stat-todo" title="To Do tasks">
+            <span class="stat-icon">🔵</span>
+            <span class="stat-value">0</span>
+            <span class="stat-label">To Do</span>
+          </span>
+          <span class="stat-item" id="stat-inprogress" title="In Progress tasks">
+            <span class="stat-icon">🟡</span>
+            <span class="stat-value">0</span>
+            <span class="stat-label">In Progress</span>
+          </span>
+          <span class="stat-item" id="stat-done" title="Done tasks">
+            <span class="stat-icon">🟢</span>
+            <span class="stat-value">0</span>
+            <span class="stat-label">Done</span>
+          </span>
+        </div>
+        <button
+          id="add-task-btn"
+          data-testid="add-task-btn"
+          class="btn btn-primary btn-add"
+          aria-label="Add new task"
+          title="Add new task (Ctrl+N)"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          Add Task
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main" role="main">
+      <!-- Filter Bar -->
+      <section class="filter-bar" aria-label="Filter and view controls">
+        <div class="filter-controls" role="search" aria-label="Task filters">
+          <div class="search-wrapper">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.5 10.5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              data-testid="search-input"
+              class="filter-input search-input"
+              placeholder="Search tasks by title..."
+              aria-label="Search tasks by title"
+              autocomplete="off"
+            />
+          </div>
+          <select
+            id="priority-filter"
+            data-testid="priority-filter"
+            class="filter-input filter-select"
+            aria-label="Filter by priority"
+          >
+            <option value="">All Priorities</option>
+            <option value="High">🔴 High</option>
+            <option value="Medium">🟡 Medium</option>
+            <option value="Low">🟢 Low</option>
+          </select>
+          <select
+            id="assignee-filter"
+            data-testid="assignee-filter"
+            class="filter-input filter-select"
+            aria-label="Filter by assignee"
+          >
+            <option value="">All Assignees</option>
+          </select>
+          <button
+            id="clear-filters-btn"
+            class="btn btn-ghost btn-clear"
+            aria-label="Clear all filters"
+            title="Clear all filters"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Clear
+          </button>
+        </div>
+        <div class="view-controls">
+          <div class="view-toggle-group" role="group" aria-label="View mode">
+            <button
+              id="view-toggle"
+              data-testid="view-toggle"
+              class="view-toggle-btn active"
+              data-view="kanban"
+              aria-pressed="true"
+              aria-label="Switch to Kanban board view"
+              title="Kanban Board View"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="1" y="2" width="4" height="12" rx="1" fill="currentColor"/>
+                <rect x="6" y="2" width="4" height="12" rx="1" fill="currentColor" opacity="0.7"/>
+                <rect x="11" y="2" width="4" height="12" rx="1" fill="currentColor" opacity="0.4"/>
+              </svg>
+              Board
+            </button>
+            <button
+              id="view-toggle-table"
+              class="view-toggle-btn"
+              data-view="table"
+              aria-pressed="false"
+              aria-label="Switch to table view"
+              title="Table View"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="14" height="3" rx="1" fill="currentColor"/>
+                <rect x="1" y="5.5" width="14" height="2.5" rx="0.5" fill="currentColor" opacity="0.7"/>
+                <rect x="1" y="9.5" width="14" height="2.5" rx="0.5" fill="currentColor" opacity="0.5"/>
+                <rect x="1" y="13" width="14" height="2" rx="0.5" fill="currentColor" opacity="0.3"/>
+              </svg>
+              Table
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Filters Display -->
+      <div id="active-filters-display" class="active-filters" aria-live="polite" hidden></div>
+
+      <!-- Kanban Board View -->
+      <section
+        id="kanban-view"
+        class="kanban-board"
+        aria-label="Kanban board"
+      >
+        <!-- Column: To Do -->
+        <div
+          class="kanban-column"
+          data-testid="column-todo"
+          data-column="todo"
+          id="column-todo"
+          role="region"
+          aria-label="To Do column"
+          aria-dropeffect="move"
+        >
+          <div class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-todo" aria-hidden="true"></span>
+              <h2 class="column-title">To Do</h2>
+              <span class="column-count badge" id="count-todo" aria-label="0 tasks">0</span>
+            </div>
+            <button
+              class="btn-column-add"
+              data-column="todo"
+              aria-label="Add task to To Do column"
+              title="Add task to To Do"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="column-body" id="cards-todo" aria-label="To Do tasks list" role="list">
+            <!-- Cards injected here -->
+          </div>
+          <div class="drop-placeholder" aria-hidden="true">Drop here</div>
+        </div>
+
+        <!-- Column: In Progress -->
+        <div
+          class="kanban-column"
+          data-testid="column-in-progress"
+          data-column="in-progress"
+          id="column-in-progress"
+          role="region"
+          aria-label="In Progress column"
+          aria-dropeffect="move"
+        >
+          <div class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-inprogress" aria-hidden="true"></span>
+              <h2 class="column-title">In Progress</h2>
+              <span class="column-count badge" id="count-inprogress" aria-label="0 tasks">0</span>
+            </div>
+            <button
+              class="btn-column-add"
+              data-column="in-progress"
+              aria-label="Add task to In Progress column"
+              title="Add task to In Progress"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="column-body" id="cards-inprogress" aria-label="In Progress tasks list" role="list">
+            <!-- Cards injected here -->
+          </div>
+          <div class="drop-placeholder" aria-hidden="true">Drop here</div>
+        </div>
+
+        <!-- Column: Done -->
+        <div
+          class="kanban-column"
+          data-testid="column-done"
+          data-column="done"
+          id="column-done"
+          role="region"
+          aria-label="Done column"
+          aria-dropeffect="move"
+        >
+          <div class="column-header">
+            <div class="column-title-group">
+              <span class="column-dot dot-done" aria-hidden="true"></span>
+              <h2 class="column-title">Done</h2>
+              <span class="column-count badge" id="count-done" aria-label="0 tasks">0</span>
+            </div>
+            <button
+              class="btn-column-add"
+              data-column="done"
+              aria-label="Add task to Done column"
+              title="Add task to Done"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="column-body" id="cards-done" aria-label="Done tasks list" role="list">
+            <!-- Cards injected here -->
+          </div>
+          <div class="drop-placeholder" aria-hidden="true">Drop here</div>
+        </div>
+      </section>
+
+      <!-- Table View -->
+      <section
+        id="table-view"
+        class="table-view"
+        aria-label="Task table view"
+        hidden
+      >
+        <div class="table-wrapper" role="region" aria-label="Tasks table" tabindex="0">
+          <table id="tasks-table" class="tasks-table" aria-describedby="table-desc">
+            <caption id="table-desc" class="sr-only">Task list with sortable columns</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="th-title">
+                  <button class="sort-btn" data-sort="title" aria-label="Sort by title">
+                    Title <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="th-description">Description</th>
+                <th scope="col" class="th-priority">
+                  <button class="sort-btn" data-sort="priority" aria-label="Sort by priority">
+                    Priority <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="th-assignee">
+                  <button class="sort-btn" data-sort="assignee" aria-label="Sort by assignee">
+                    Assignee <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="th-duedate">
+                  <button class="sort-btn" data-sort="dueDate" aria-label="Sort by due date">
+                    Due Date <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="th-status">
+                  <button class="sort-btn" data-sort="column" aria-label="Sort by status">
+                    Status <span class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th scope="col" class="th-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <!-- Rows injected here -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Task Modal -->
+  <div
+    id="task-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    aria-describedby="modal-desc"
+    hidden
+  >
+    <div class="modal-container" role="document">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Create New Task</h2>
+        <button
+          id="modal-close-btn"
+          class="btn-modal-close"
+          aria-label="Close modal"
+          title="Close (Escape)"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M1 1l16 16M17 1L1 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <p id="modal-desc" class="sr-only">Fill in the task details below. Required fields are marked with an asterisk.</p>
+      <form id="task-form" class="modal-form" novalidate>
+        <input type="hidden" id="task-id" name="taskId" />
+        <input type="hidden" id="task-column-hidden" name="taskColumn" value="todo" />
+
+        <div class="form-group">
+          <label for="task-title" class="form-label">
+            Title <span class="required" aria-label="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="task-title"
+            name="title"
+            class="form-input"
+            placeholder="e.g., Design the new homepage banner"
+            maxlength="100"
+            required
+            aria-required="true"
+            aria-describedby="title-error"
+          />
+          <span id="title-error" class="form-error" role="alert" aria-live="polite" hidden>Title is required.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="task-description" class="form-label">Description</label>
+          <textarea
+            id="task-description"
+            name="description"
+            class="form-input form-textarea"
+            placeholder="Add more context, acceptance criteria, or notes..."
+            rows="4"
+            maxlength="1000"
+            aria-describedby="desc-count"
+          ></textarea>
+          <span id="desc-count" class="form-hint">0 / 1000</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-priority" class="form-label">Priority</label>
+            <select id="task-priority" name="priority" class="form-input form-select" aria-required="false">
+              <option value="Low">🟢 Low</option>
+              <option value="Medium" selected>🟡 Medium</option>
+              <option value="High">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="task-column-select" class="form-label">Status</label>
+            <select id="task-column-select" name="columnSelect" class="form-input form-select" aria-label="Task status/column">
+              <option value="todo">📋 To Do</option>
+              <option value="in-progress">🔄 In Progress</option>
+              <option value="done">✅ Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="task-assignee" class="form-label">Assignee</label>
+            <input
+              type="text"
+              id="task-assignee"
+              name="assignee"
+              class="form-input"
+              placeholder="e.g., Jane Doe"
+              maxlength="50"
+              list="assignee-suggestions"
+              aria-label="Assignee name"
+            />
+            <datalist id="assignee-suggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="task-due-date" class="form-label">Due Date</label>
+            <input
+              type="date"
+              id="task-due-date"
+              name="dueDate"
+              class="form-input"
+              aria-label="Task due date"
+            />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            id="delete-task-btn"
+            class="btn btn-danger"
+            aria-label="Delete this task"
+            hidden
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M1 3h12M4 3V2a1 1 0 011-1h4a1 1 0 011 1v1m2 0l-1 9a1 1 0 01-1 1H4a1 1 0 01-1-1L2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Delete Task
+          </button>
+          <div class="modal-footer-right">
+            <button type="button" id="modal-cancel-btn" class="btn btn-ghost" aria-label="Cancel and close modal">
+              Cancel
+            </button>
+            <button type="submit" id="modal-submit-btn" class="btn btn-primary" aria-label="Save task">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M2 7l4 4 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Create Task
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Move Task Dialog (Keyboard Accessibility) -->
+  <div
+    id="move-task-dialog"
+    class="modal-overlay move-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="move-dialog-title"
+    hidden
+  >
+    <div class="modal-container move-dialog-container" role="document">
+      <div class="modal-header">
+        <h2 id="move-dialog-title" class="modal-title">Move Task</h2>
+        <button id="move-dialog-close" class="btn-modal-close" aria-label="Close move dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M1 1l16 16M17 1L1 17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <p id="move-dialog-task-title" class="move-task-name"></p>
+      <div class="move-options" role="group" aria-label="Select target column">
+        <button class="btn btn-move-col" data-target="todo" aria-label="Move to To Do">
+          <span class="column-dot dot-todo" aria-hidden="true"></span> To Do
+        </button>
+        <button class="btn btn-move-col" data-target="in-progress" aria-label="Move to In Progress">
+          <span class="column-dot dot-inprogress" aria-hidden="true"></span> In Progress
+        </button>
+        <button class="btn btn-move-col" data-target="done" aria-label="Move to Done">
+          <span class="column-dot dot-done" aria-hidden="true"></span> Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div
+    id="toast-container"
+    class="toast-container"
+    role="status"
+    aria-live="polite"
+    aria-atomic="false"
+    aria-label="Notifications"
+  ></div>
+
+  <!-- Empty State Template -->
+  <template id="empty-state-template">
+    <div class="empty-state" aria-label="No tasks in this column">
+      <div class="empty-icon" aria-hidden="true">📭</div>
+      <p class="empty-title">No tasks here</p>
+      <p class="empty-subtitle">Drag a card here or click + to add one</p>
+    </div>
+  </template>
+
+  <!-- Main Script -->
+  <script src="/src/utils/uuid.js"></script>
+  <script src="/src/utils/storage.js"></script>
+  <script src="/src/utils/filters.js"></script>
+  <script src="/src/store/store.js"></script>
+  <script src="/src/components/common/Toast.js"></script>
+  <script src="/src/components/common/Filters.js"></script>
+  <script src="/src/components/kanban/Card.js"></script>
+  <script src="/src/components/kanban/Column.js"></script>
+  <script src="/src/components/kanban/Board.js"></script>
+  <script src="/src/components/table/TableView.js"></script>
+  <script src="/src/components/forms/TaskModal.js"></script>
+  <script src="/src/App.js"></script>
+  <script src="/src/index.js"></script>
+</body>
+</html>

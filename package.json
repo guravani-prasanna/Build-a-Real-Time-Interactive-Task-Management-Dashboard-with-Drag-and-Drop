@@ -1,0 +1,27 @@
+{
+  "name": "kanflow-dashboard",
+  "version": "1.0.0",
+  "description": "A comprehensive real-time Kanban task management dashboard with drag-and-drop, filtering, table view, and local storage persistence.",
+  "main": "public/index.html",
+  "scripts": {
+    "dev": "npx serve . -l 3000 --cors",
+    "start": "npx serve . -l 8080 --cors",
+    "test": "npx jest --config jest.config.js",
+    "test:watch": "npx jest --config jest.config.js --watch",
+    "build": "echo 'Static site — no build required. Assets served from public/' && exit 0"
+  },
+  "keywords": [
+    "kanban",
+    "task-management",
+    "drag-and-drop",
+    "dashboard",
+    "spa",
+    "vanilla-js"
+  ],
+  "author": "KanFlow Team",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0"
+  }
+}

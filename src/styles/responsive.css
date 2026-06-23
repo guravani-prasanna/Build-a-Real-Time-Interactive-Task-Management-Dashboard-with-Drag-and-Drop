@@ -1,0 +1,227 @@
+/* ============================================
+   RESPONSIVE STYLES
+   ============================================ */
+
+/* === Large Desktop (>1400px) === */
+@media (min-width: 1400px) {
+  .app-main {
+    padding: var(--space-5) var(--space-8) var(--space-8);
+  }
+
+  .kanban-board {
+    gap: var(--space-6);
+  }
+}
+
+/* === Medium Laptop (1024px - 1200px) === */
+@media (max-width: 1200px) {
+  .header-subtitle {
+    display: none;
+  }
+
+  .task-stats .stat-label {
+    display: none;
+  }
+}
+
+/* === Tablet (768px - 1024px) === */
+@media (max-width: 1024px) {
+  .app-header {
+    padding: 0 var(--space-4);
+  }
+
+  .app-main {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .task-stats {
+    display: none;
+  }
+
+  .filter-controls {
+    flex-wrap: wrap;
+  }
+
+  .search-wrapper {
+    min-width: 160px;
+  }
+
+  .filter-bar {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+}
+
+/* === Mobile (< 768px) === */
+@media (max-width: 768px) {
+  :root {
+    --header-height: 60px;
+  }
+
+  .app-header {
+    padding: 0 var(--space-3);
+    height: var(--header-height);
+  }
+
+  .logo-text {
+    font-size: var(--text-lg);
+  }
+
+  .app-main {
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
+
+  /* === Mobile Kanban: Stack Columns === */
+  .kanban-board {
+    grid-template-columns: 1fr;  /* Single column stacked */
+    gap: var(--space-4);
+  }
+
+  .kanban-column {
+    max-height: 400px;
+    min-height: 250px;
+  }
+
+  /* === Mobile Filter Bar === */
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    gap: var(--space-2);
+  }
+
+  .filter-controls {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .search-wrapper {
+    min-width: unset;
+    width: 100%;
+  }
+
+  .filter-select {
+    min-width: unset;
+    width: 100%;
+  }
+
+  .view-controls {
+    align-self: flex-end;
+  }
+
+  /* === Mobile Modal === */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-container {
+    max-width: 100%;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    max-height: 92vh;
+    animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* === Mobile Header Actions === */
+  .btn-add span {
+    display: none;
+  }
+
+  .btn-add {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* === Mobile Stats === */
+  .task-stats {
+    display: none;
+  }
+
+  /* === Mobile Toast === */
+  .toast-container {
+    bottom: var(--space-3);
+    right: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+    max-width: none;
+  }
+
+  /* === Mobile Table === */
+  .tasks-table {
+    font-size: var(--text-xs);
+  }
+
+  .tasks-table th,
+  .tasks-table td {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .th-description,
+  .td-description {
+    display: none;
+  }
+}
+
+/* === Very Small Mobile (< 480px) === */
+@media (max-width: 480px) {
+  .header-subtitle {
+    display: none;
+  }
+
+  .view-toggle-btn span:not(.sr-only) {
+    display: none;
+  }
+
+  .stat-icon {
+    display: none;
+  }
+}
+
+/* === Print Styles === */
+@media print {
+  .app-header,
+  .filter-bar,
+  .modal-overlay,
+  .toast-container,
+  .btn-card-action,
+  .btn-column-add,
+  .card-actions {
+    display: none !important;
+  }
+
+  .kanban-board {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .task-card {
+    break-inside: avoid;
+  }
+}
+
+/* === High Contrast Mode === */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: rgba(255, 255, 255, 0.2);
+    --color-border-strong: rgba(255, 255, 255, 0.35);
+    --color-text-secondary: #c0c0e0;
+  }
+}
+
+/* === Reduced Motion === */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
